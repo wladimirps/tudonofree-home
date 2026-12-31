@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tudo no Free — software, ofertas e ferramentas sem pagar nada</title>
+<meta name="description" content="Hub do Tudo no Free: comparativos de apps open source, ofertas verificadas, carteira de investimentos, cursos e finanças para MEI. Tudo de graça, todo dia.">
+<meta name="theme-color" content="#070a09">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='13' fill='%2300ff88'/%3E%3Cellipse cx='32' cy='32' rx='29' ry='11' fill='none' stroke='%2300ff88' stroke-width='3' transform='rotate(-18 32 32)'/%3E%3Ccircle cx='56' cy='22' r='5' fill='%23b6ff5e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070a09; --bg2:#0b100e;
+    --neon:#00ff88; --lime:#b6ff5e; --cyan:#2ee6c8;
+    --text:#eafff3; --muted:#9db8a9;
+    --card:rgba(13,22,17,.62); --card-border:rgba(0,255,136,.16);
+    --radius:18px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    background:
+      radial-gradient(1100px 700px at 78% 38%, rgba(0,255,136,.13), transparent 60%),
+      radial-gradient(800px 600px at 8% 90%, rgba(46,230,200,.08), transparent 60%),
+      linear-gradient(160deg, var(--bg2), var(--bg) 55%);
+    color:var(--text); min-height:100svh; overflow-x:hidden;
+  }
+  /* ---------- cena 3D ---------- */
+  #scene{position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; z-index:0}
+  #scene.dragging{cursor:grabbing}
+  #scene.hovering{cursor:pointer}
+  body.no-webgl #scene{display:none}
+  .orb{position:fixed; border-radius:50%; filter:blur(70px); opacity:.5; z-index:0; pointer-events:none; display:none}
+  body.no-webgl .orb{display:block}
+  .orb.a{width:420px;height:420px;background:#00ff88;right:-120px;top:12%}
+  .orb.b{width:300px;height:300px;background:#2ee6c8;left:-100px;bottom:-60px;opacity:.35}
+
+  .vignette{position:fixed; inset:0; z-index:1; pointer-events:none;
+    background:radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,.55) 100%)}
+
+  /* ---------- layout ---------- */
+  .wrap{position:relative; z-index:2; min-height:100svh; display:flex; flex-direction:column;
+    padding:clamp(18px,3.5vw,40px); pointer-events:none}
+  .wrap a, .wrap button{pointer-events:auto}
+
+  header{display:flex; align-items:center; justify-content:space-between; gap:16px}
+  .brand{display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--text)}
+  .brand svg{width:40px;height:40px;flex:none;filter:drop-shadow(0 0 10px rgba(0,255,136,.55))}
+  .brand b{font-family:'Sora',sans-serif; font-size:1.15rem; letter-spacing:.02em}
+  .brand b span{color:var(--neon)}
+  .brand small{display:block; font-size:.68rem; color:var(--muted); letter-spacing:.22em; text-transform:uppercase}
+  nav{display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end}
+  nav a{color:var(--muted); text-decoration:none; font-size:.86rem; font-weight:500;
+    padding:8px 13px; border-radius:999px; border:1px solid transparent; transition:.25s}
+  nav a:hover, nav a:focus-visible{color:var(--text); border-color:var(--card-border); background:rgba(0,255,136,.06)}
+
+  main{flex:1; display:grid; grid-template-columns:minmax(320px,5fr) minmax(340px,6fr);
+    gap:clamp(24px,4vw,64px); align-items:center; padding:clamp(20px,4vh,48px) 0}
+
+  .eyebrow{display:inline-flex; align-items:center; gap:8px; font-size:.78rem; font-weight:600;
+    letter-spacing:.24em; text-transform:uppercase; color:var(--neon);
+    border:1px solid var(--card-border); border-radius:999px; padding:7px 14px;
+    background:rgba(0,255,136,.05); backdrop-filter:blur(6px)}
+  .eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--neon);
+    box-shadow:0 0 10px var(--neon); animation:pulse 2.2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  h1{font-family:'Sora',sans-serif; font-weight:800; line-height:.98; letter-spacing:-.02em;
+    font-size:clamp(3rem,7.5vw,6.2rem); margin:22px 0 18px; text-wrap:balance}
+  h1 .grad{background:linear-gradient(92deg,var(--neon),var(--lime) 55%,var(--cyan));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 0 26px rgba(0,255,136,.35))}
+  .sub{font-size:clamp(1.02rem,1.5vw,1.22rem); line-height:1.65; color:var(--muted); max-width:34rem}
+  .sub strong{color:var(--text); font-weight:600}
+
+  .ctas{display:flex; gap:12px; flex-wrap:wrap; margin-top:30px}
+  .btn{display:inline-flex; align-items:center; gap:9px; text-decoration:none; font-weight:600;
+    font-size:.98rem; padding:14px 24px; border-radius:999px; transition:.25s; will-change:transform}
+  .btn.primary{background:linear-gradient(92deg,var(--neon),var(--lime)); color:#04140b;
+    box-shadow:0 8px 34px rgba(0,255,136,.35)}
+  .btn.primary:hover{transform:translateY(-2px); box-shadow:0 14px 42px rgba(0,255,136,.5)}
+  .btn.ghost{color:var(--text); border:1px solid var(--card-border); background:rgba(13,22,17,.5); backdrop-filter:blur(8px)}
+  .btn.ghost:hover{border-color:rgba(0,255,136,.5); transform:translateY(-2px)}
+
+  .stats{display:flex; gap:26px; flex-wrap:wrap; margin-top:38px}
+  .stat b{font-family:'Sora',sans-serif; font-size:1.55rem; color:var(--neon); display:block; line-height:1}
+  .stat span{font-size:.78rem; color:var(--muted); letter-spacing:.06em}
+
+  /* ---------- cards ---------- */
+  .cards{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  .card{position:relative; display:block; text-decoration:none; color:var(--text);
+    background:var(--card); border:1px solid var(--card-border); border-radius:var(--radius);
+    padding:20px 20px 18px; backdrop-filter:blur(14px); overflow:hidden;
+    transition:transform .3s cubic-bezier(.2,.8,.2,1), border-color .3s, box-shadow .3s}
+  .card::before{content:""; position:absolute; inset:0; opacity:0; transition:opacity .3s;
+    background:radial-gradient(320px 200px at var(--mx,50%) var(--my,0%), rgba(0,255,136,.16), transparent 65%)}
+  .card:hover, .card:focus-visible, .card.lit{transform:translateY(-4px);
+    border-color:rgba(0,255,136,.55); box-shadow:0 18px 44px rgba(0,0,0,.5), 0 0 0 1px rgba(0,255,136,.12), 0 0 34px rgba(0,255,136,.14)}
+  .card:hover::before, .card.lit::before{opacity:1}
+  .card .dot{width:12px;height:12px;border-radius:50%;background:var(--c,#00ff88);
+    box-shadow:0 0 14px var(--c,#00ff88); margin-bottom:14px; position:relative}
+  .card h2{font-family:'Sora',sans-serif; font-size:1.18rem; font-weight:600; margin-bottom:7px; position:relative}
+  .card p{font-size:.9rem; line-height:1.55; color:var(--muted); position:relative}
+  .card .go{display:inline-flex; align-items:center; gap:6px; margin-top:14px; font-size:.84rem;
+    font-weight:600; color:var(--neon); position:relative}
+  .card .go svg{transition:transform .25s}
+  .card:hover .go svg{transform:translate(3px,-3px)}
+  .card .tag{position:absolute; top:16px; right:16px; font-size:.68rem; font-weight:600;
+    letter-spacing:.1em; text-transform:uppercase; color:var(--neon);
+    border:1px solid var(--card-border); padding:4px 9px; border-radius:999px; background:rgba(0,255,136,.06)}
+
+  footer{display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;
+    color:var(--muted); font-size:.84rem; padding-top:8px}
+  .hint{display:inline-flex; align-items:center; gap:8px}
+  .hint svg{opacity:.8}
+  body.no-webgl .hint{display:none}
+
+  #tooltip{position:fixed; z-index:5; pointer-events:none; opacity:0; transform:translate(-50%,calc(-100% - 16px)) scale(.96);
+    transition:opacity .18s, transform .18s; background:rgba(8,15,11,.92); border:1px solid rgba(0,255,136,.4);
+    border-radius:12px; padding:10px 14px; max-width:250px; backdrop-filter:blur(10px);
+    box-shadow:0 14px 40px rgba(0,0,0,.55)}
+  #tooltip.show{opacity:1; transform:translate(-50%,calc(-100% - 16px)) scale(1)}
+  #tooltip b{font-family:'Sora',sans-serif; font-size:.95rem; display:block; margin-bottom:3px}
+  #tooltip span{font-size:.8rem; color:var(--muted); line-height:1.45; display:block}
+
+  @media (max-width:900px){
+    main{grid-template-columns:1fr; align-items:start; padding-top:8px}
+    .cards{grid-template-columns:1fr 1fr}
+    nav{display:none}
+    h1{font-size:clamp(2.7rem,13vw,4rem)}
+  }
+  @media (max-width:560px){
+    .cards{grid-template-columns:1fr}
+    .stats{gap:18px}
+    footer{justify-content:center; text-align:center}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms !important; transition-duration:.01ms !important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="orb a"></div><div class="orb b"></div>
+<div class="vignette"></div>
+<div id="tooltip" role="status"><b></b><span></span></div>
+
+<div class="wrap">
+  <header>
+    <a class="brand" href="https://tudonofree.com" aria-label="Tudo no Free — início">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="13" fill="#00ff88"/><ellipse cx="32" cy="32" rx="29" ry="11" fill="none" stroke="#00ff88" stroke-width="3" transform="rotate(-18 32 32)"/><circle cx="56" cy="22" r="5" fill="#b6ff5e"/></svg>
+      <span><b>Tudo no <span>Free</span></b><small>hub de projetos</small></span>
+    </a>
+    <nav aria-label="Projetos">
+      <a href="https://apps.tudonofree.com">Apps</a>
+      <a href="https://achados.tudonofree.com">Achados</a>
+      <a href="https://gitapp.tudonofree.com">GitApp</a>
+      <a href="https://investidor.tudonofree.com">Investidor</a>
+      <a href="https://unitv.tudonofree.com">UniTV</a>
+    </nav>
+  </header>
+
+  <main>
+    <section aria-label="Apresentação">
+      <span class="eyebrow"><i></i> Software · ofertas · ferramentas</span>
+      <h1>Tudo que você precisa, <span class="grad">sem pagar nada.</span></h1>
+      <p class="sub">Comparativos honestos de <strong>software pago vs. alternativas gratuitas</strong>,
+        <strong>ofertas verificadas</strong> todos os dias e ferramentas para cuidar do seu dinheiro —
+        um universo de projetos orbitando um único planeta: o seu bolso.</p>
+      <div class="ctas">
+        <a class="btn primary" href="https://apps.tudonofree.com">Explorar os apps
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn ghost" href="https://achados.tudonofree.com">Ver ofertas de hoje</a>
+      </div>
+      <div class="stats" aria-label="Números dos projetos">
+        <div class="stat"><b>22</b><span>comparativos de apps</span></div>
+        <div class="stat"><b>160</b><span>ofertas verificadas</span></div>
+        <div class="stat"><b>157</b><span>posts no GitApp</span></div>
+        <div class="stat"><b>R$ 0</b><span>para começar</span></div>
+      </div>
+    </section>
+
+    <section class="cards" aria-label="Projetos do Tudo no Free">
+      <a class="card" data-i="0" style="--c:#00ff88" href="https://apps.tudonofree.com">
+        <span class="tag">22 posts</span><div class="dot"></div>
+        <h2>Apps Open Source</h2>
+        <p>Software pago vs. alternativas gratuitas do GitHub, comparativo a comparativo — com a economia calculada.</p>
+        <span class="go">Abrir projeto <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="card" data-i="1" style="--c:#b6ff5e" href="https://achados.tudonofree.com">
+        <span class="tag">160 ofertas</span><div class="dot"></div>
+        <h2>Achados</h2>
+        <p>Ofertas e cupons conferidos um a um, todos os dias. Só entra preço verificado na loja.</p>
+        <span class="go">Abrir projeto <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="card" data-i="2" style="--c:#2ee6c8" href="https://gitapp.tudonofree.com">
+        <span class="tag">157 posts</span><div class="dot"></div>
+        <h2>GitApp</h2>
+        <p>Comparativos free vs. pago em ritmo diário: descubra o que dá para trocar sem gastar um real.</p>
+        <span class="go">Abrir projeto <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="card" data-i="3" style="--c:#5effa1" href="https://investidor.tudonofree.com">
+        <span class="tag">ao vivo</span><div class="dot"></div>
+        <h2>Investidor</h2>
+        <p>Sua carteira com cotações ao vivo, gráficos e calculadoras para decidir com números, não com achismo.</p>
+        <span class="go">Abrir projeto <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="card" data-i="4" style="--c:#8affd1" href="https://unitv.tudonofree.com">
+        <span class="tag">cursos</span><div class="dot"></div>
+        <h2>UniTV</h2>
+        <p>Plataforma de cursos digitais para aprender no seu ritmo, de onde você estiver.</p>
+        <span class="go">Abrir projeto <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+      </a>
+      <a class="card" data-i="5" style="--c:#d8ff6a" href="https://pay.hotmart.com/Y108835163T">
+        <span class="tag">R$ 47</span><div class="dot"></div>
+        <h2>Finanças MEI</h2>
+        <p>Planilha de fluxo de caixa e DRE feita para a rotina real de quem é MEI. Simples de usar, difícil de largar.</p>
+        <span class="go">Conhecer <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M9 7h8v8"/></svg></span>
+      </a>
+    </section>
+  </main>
+
+  <footer>
+    <span>© <span id="ano">2026</span> Tudo no Free — feito para você economizar.</span>
+    <span class="hint">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#00ff88" stroke-width="2" stroke-linecap="round"><path d="M8 12H3m0 0l3-3M3 12l3 3M16 12h5m0 0l-3-3m3 3l-3 3M12 8V3m0 0L9 6m3-3l3 3M12 16v5m0 0l-3-3m3 3l3-3"/></svg>
+      Arraste para girar o universo · role para dar zoom · clique num planeta
+    </span>
+  </footer>
+</div>
+
+<script>
+  document.getElementById('ano').textContent = new Date().getFullYear();
+  // brilho que segue o mouse dentro dos cards
+  document.querySelectorAll('.card').forEach(function(c){
+    c.addEventListener('pointermove', function(e){
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+      c.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+    });
+  });
+  // se o Three.js não carregar, a página continua completa sem o 3D
+  window.__tnf3d = false;
+  setTimeout(function(){ if (!window.__tnf3d) document.body.classList.add('no-webgl'); }, 4000);
+</script>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+
+const PROJECTS = [
+  { name:'Apps Open Source', desc:'Pago vs. gratuito do GitHub — 22 comparativos', url:'https://apps.tudonofree.com',        color:0x00ff88, r:0.58, orbit:4.6, speed:0.16 },
+  { name:'Achados',          desc:'160 ofertas e cupons verificados',              url:'https://achados.tudonofree.com',     color:0xb6ff5e, r:0.52, orbit:5.6, speed:0.12 },
+  { name:'GitApp',           desc:'Free vs. pago — 157 posts',                     url:'https://gitapp.tudonofree.com',      color:0x2ee6c8, r:0.50, orbit:6.5, speed:0.10 },
+  { name:'Investidor',       desc:'Carteira, cotações ao vivo e calculadoras',     url:'https://investidor.tudonofree.com',  color:0x5effa1, r:0.55, orbit:5.1, speed:0.14 },
+  { name:'UniTV',            desc:'Plataforma de cursos digitais',                 url:'https://unitv.tudonofree.com',       color:0x8affd1, r:0.46, orbit:7.3, speed:0.085 },
+  { name:'Finanças MEI',     desc:'Fluxo de caixa e DRE para MEI — R$ 47',         url:'https://pay.hotmart.com/Y108835163T',color:0xd8ff6a, r:0.44, orbit:8.0, speed:0.07 },
+];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = document.getElementById('scene');
+const tooltip = document.getElementById('tooltip');
+const tipName = tooltip.querySelector('b'), tipDesc = tooltip.querySelector('span');
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+} catch(e) { document.body.classList.add('no-webgl'); throw e; }
+window.__tnf3d = true;
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x070a09, 0.016);
+const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 120);
+camera.position.set(0, 1.6, 15.5);
+
+scene.add(new THREE.AmbientLight(0x88ffcc, 0.55));
+const coreLight = new THREE.PointLight(0x00ff88, 90, 40, 1.8);
+scene.add(coreLight);
+const rim = new THREE.DirectionalLight(0x2ee6c8, 1.4);
+rim.position.set(-8, 6, -6); scene.add(rim);
+
+/* textura de brilho radial (bloom fake) */
+function glowTexture(hex){
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const col = new THREE.Color(hex);
+  const grad = g.createRadialGradient(128,128,0,128,128,128);
+  grad.addColorStop(0,   `rgba(${col.r*255|0},${col.g*255|0},${col.b*255|0},0.85)`);
+  grad.addColorStop(0.35,`rgba(${col.r*255|0},${col.g*255|0},${col.b*255|0},0.28)`);
+  grad.addColorStop(1,   'rgba(0,0,0,0)');
+  g.fillStyle = grad; g.fillRect(0,0,256,256);
+  return new THREE.CanvasTexture(c);
+}
+function makeGlow(hex, scale, opacity){
+  const m = new THREE.SpriteMaterial({ map:glowTexture(hex), transparent:true, opacity,
+    blending:THREE.AdditiveBlending, depthWrite:false });
+  const s = new THREE.Sprite(m); s.scale.setScalar(scale); return s;
+}
+function labelSprite(text, hex){
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const g = c.getContext('2d');
+  g.font = '600 52px Sora, Inter, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = 'rgba(0,0,0,0.9)'; g.shadowBlur = 16;
+  g.fillStyle = '#eafff3'; g.fillText(text, 256, 64);
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false }));
+  s.scale.set(2.5, 0.625, 1); return s;
+}
+
+const universe = new THREE.Group(); scene.add(universe);
+const tilt = new THREE.Group(); tilt.rotation.x = 0.42; universe.add(tilt);
+
+/* ---------- núcleo central ---------- */
+const core = new THREE.Group(); tilt.add(core);
+const coreSolid = new THREE.Mesh(
+  new THREE.IcosahedronGeometry(1.35, 2),
+  new THREE.MeshStandardMaterial({ color:0x06281a, emissive:0x00ff88, emissiveIntensity:0.55,
+    roughness:0.35, metalness:0.1, flatShading:true }));
+core.add(coreSolid);
+const coreWire = new THREE.Mesh(
+  new THREE.IcosahedronGeometry(1.85, 1),
+  new THREE.MeshBasicMaterial({ color:0x00ff88, wireframe:true, transparent:true, opacity:0.5 }));
+core.add(coreWire);
+const coreWire2 = new THREE.Mesh(
+  new THREE.IcosahedronGeometry(2.35, 1),
+  new THREE.MeshBasicMaterial({ color:0x2ee6c8, wireframe:true, transparent:true, opacity:0.16 }));
+core.add(coreWire2);
+core.add(makeGlow(0x00ff88, 9.5, 0.75));
+const coreLabel = labelSprite('Tudo no Free', 0x00ff88);
+coreLabel.position.y = -2.9; coreLabel.scale.set(3.1, 0.78, 1); core.add(coreLabel);
+
+/* anéis decorativos inclinados */
+[[3.1, 0.012, 0x00ff88, 0.5, 1.15, 0.4], [3.55, 0.008, 0xb6ff5e, 0.3, 1.35, -0.5]].forEach(([r, t, col, op, rx, rz]) => {
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(r, t, 8, 180),
+    new THREE.MeshBasicMaterial({ color:col, transparent:true, opacity:op }));
+  ring.rotation.set(rx, 0, rz); core.add(ring);
+});
+
+/* ---------- planetas ---------- */
+const planets = [];
+const pickables = [];
+PROJECTS.forEach((p, i) => {
+  // linha da órbita
+  const pts = [];
+  for (let a = 0; a <= 128; a++){
+    const t = a / 128 * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.cos(t) * p.orbit, 0, Math.sin(t) * p.orbit));
+  }
+  const orbitLine = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color:p.color, transparent:true, opacity:0.16 }));
+  tilt.add(orbitLine);
+
+  const group = new THREE.Group();
+  const body = new THREE.Mesh(
+    new THREE.SphereGeometry(p.r, 40, 40),
+    new THREE.MeshStandardMaterial({ color:0x0a1a12, emissive:p.color, emissiveIntensity:0.5,
+      roughness:0.3, metalness:0.15 }));
+  body.userData.index = i;
+  group.add(body); pickables.push(body);
+
+  const wire = new THREE.Mesh(
+    new THREE.IcosahedronGeometry(p.r * 1.22, 1),
+    new THREE.MeshBasicMaterial({ color:p.color, wireframe:true, transparent:true, opacity:0.4 }));
+  group.add(wire);
+  group.add(makeGlow(p.color, p.r * 6.2, 0.55));
+
+  const label = labelSprite(p.name, p.color);
+  label.position.y = p.r + 0.62; group.add(label);
+
+  // lua orbitando o planeta
+  const moonPivot = new THREE.Group(); group.add(moonPivot);
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(p.r * 0.22, 16, 16),
+    new THREE.MeshBasicMaterial({ color:0xeafff3 }));
+  moon.position.x = p.r * 1.9; moonPivot.add(moon);
+
+  tilt.add(group);
+  planets.push({ ...p, group, body, wire, label, moonPivot, orbitLine,
+    angle: i / PROJECTS.length * Math.PI * 2 + 0.6, scale:1, targetScale:1 });
+});
+
+/* ---------- estrelas e poeira ---------- */
+function starField(count, radius, size, color, opacity){
+  const pos = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++){
+    const r = radius * (0.55 + Math.random() * 0.45);
+    const th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+    pos[i*3]   = r * Math.sin(ph) * Math.cos(th);
+    pos[i*3+1] = r * Math.cos(ph) * 0.7;
+    pos[i*3+2] = r * Math.sin(ph) * Math.sin(th) - 6;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  return new THREE.Points(geo, new THREE.PointsMaterial({ color, size, transparent:true,
+    opacity, sizeAttenuation:true, depthWrite:false, blending:THREE.AdditiveBlending }));
+}
+const stars  = starField(reduced ? 500 : 1500, 46, 0.09, 0xcfffe4, 0.85);
+const dust   = starField(reduced ? 120 : 420, 13, 0.05, 0x00ff88, 0.5);
+scene.add(stars, dust);
+
+/* ---------- interação ---------- */
+let rotX = 0.08, rotY = -0.35, velX = 0, velY = reduced ? 0 : 0.0016;
+let camZ = 15.5, camZTarget = 15.5;
+let dragging = false, dragMoved = 0, lastX = 0, lastY = 0;
+let hovered = -1, mouseNX = 0, mouseNY = 0;
+const pointers = new Map(); let pinchDist = 0;
+const raycaster = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+const cards = [...document.querySelectorAll('.card')];
+
+function setHovered(i, clientX, clientY){
+  if (hovered === i){ if (i >= 0 && clientX !== undefined) positionTip(clientX, clientY); return; }
+  hovered = i;
+  planets.forEach((p, j) => {
+    p.targetScale = j === i ? 1.45 : 1;
+    p.body.material.emissiveIntensity = j === i ? 1.15 : 0.5;
+    p.orbitLine.material.opacity = j === i ? 0.55 : 0.16;
+  });
+  cards.forEach((c, j) => c.classList.toggle('lit', j === i));
+  canvas.classList.toggle('hovering', i >= 0);
+  if (i >= 0){
+    tipName.textContent = PROJECTS[i].name;
+    tipDesc.textContent = PROJECTS[i].desc + ' — clique para abrir';
+    tooltip.classList.add('show');
+    if (clientX !== undefined) positionTip(clientX, clientY);
+  } else tooltip.classList.remove('show');
+}
+function positionTip(x, y){ tooltip.style.left = x + 'px'; tooltip.style.top = y + 'px'; }
+
+function pickAt(clientX, clientY){
+  ndc.set(clientX / innerWidth * 2 - 1, -(clientY / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(ndc, camera);
+  const hit = raycaster.intersectObjects(pickables, false)[0];
+  return hit ? hit.object.userData.index : -1;
+}
+
+canvas.addEventListener('pointerdown', e => {
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  canvas.setPointerCapture(e.pointerId);
+  if (pointers.size === 1){ dragging = true; dragMoved = 0; lastX = e.clientX; lastY = e.clientY;
+    canvas.classList.add('dragging'); }
+  if (pointers.size === 2){
+    const [a, b] = [...pointers.values()];
+    pinchDist = Math.hypot(a.x - b.x, a.y - b.y);
+  }
+});
+canvas.addEventListener('pointermove', e => {
+  mouseNX = e.clientX / innerWidth * 2 - 1;
+  mouseNY = e.clientY / innerHeight * 2 - 1;
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+
+  if (pointers.size === 2){
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinchDist > 0) camZTarget = THREE.MathUtils.clamp(camZTarget * pinchDist / d, 9.5, 21);
+    pinchDist = d; dragMoved += 10; return;
+  }
+  if (dragging){
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    dragMoved += Math.abs(dx) + Math.abs(dy);
+    velY = dx * 0.00045; velX = dy * 0.00045;
+    rotY += dx * 0.005;
+    rotX = THREE.MathUtils.clamp(rotX + dy * 0.005, -0.85, 0.85);
+    setHovered(-1);
+  } else if (e.pointerType === 'mouse'){
+    setHovered(pickAt(e.clientX, e.clientY), e.clientX, e.clientY);
+  }
+});
+function endPointer(e){
+  const wasClick = dragging && dragMoved < 6 && pointers.size === 1;
+  pointers.delete(e.pointerId);
+  if (pointers.size === 0){ dragging = false; canvas.classList.remove('dragging'); }
+  if (wasClick){
+    const i = pickAt(e.clientX, e.clientY);
+    if (i >= 0) window.open(PROJECTS[i].url, '_blank', 'noopener');
+  }
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('pointerleave', () => { if (!dragging) setHovered(-1); });
+addEventListener('wheel', e => {
+  if (e.target !== canvas) return;
+  camZTarget = THREE.MathUtils.clamp(camZTarget + Math.sign(e.deltaY) * 1.1, 9.5, 21);
+}, { passive:true });
+
+/* sincronia cards <-> planetas */
+cards.forEach((card, i) => {
+  card.addEventListener('pointerenter', () => setHovered(i));
+  card.addEventListener('pointerleave', () => setHovered(-1));
+  card.addEventListener('focus', () => setHovered(i));
+  card.addEventListener('blur', () => setHovered(-1));
+});
+
+/* ---------- layout / resize ---------- */
+function resize(){
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  // desloca o universo para não ficar atrás do texto no desktop
+  universe.position.x = innerWidth > 900 ? 2.6 : 0;
+  universe.position.y = innerWidth > 900 ? 0.2 : 1.4;
+  camZTarget = innerWidth > 900 ? Math.min(camZTarget, 16.5) : Math.max(camZTarget, 17.5);
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- loop ---------- */
+const clock = new THREE.Clock();
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+
+  if (!dragging){
+    rotY += velY + (reduced ? 0 : 0.0009);
+    rotX = THREE.MathUtils.clamp(rotX + velX, -0.85, 0.85);
+    velY *= 0.96; velX *= 0.92;
+    rotX += (0.08 - rotX) * 0.004; // volta suave ao ângulo base
+  }
+  universe.rotation.y = rotY;
+  universe.rotation.x = rotX;
+
+  camZ += (camZTarget - camZ) * 0.07;
+  camera.position.z = camZ;
+  camera.position.x += ((reduced ? 0 : mouseNX * 0.7) - camera.position.x) * 0.04;
+  camera.position.y += ((1.6 - (reduced ? 0 : mouseNY * 0.5)) - camera.position.y) * 0.04;
+  camera.lookAt(universe.position.x * 0.55, 0, 0);
+
+  const pulse = reduced ? 1 : 1 + Math.sin(t * 1.6) * 0.045;
+  coreSolid.scale.setScalar(pulse);
+  coreWire.rotation.y += dt * (reduced ? 0.02 : 0.22);
+  coreWire.rotation.x += dt * 0.09;
+  coreWire2.rotation.y -= dt * 0.12;
+  coreLight.intensity = 90 + (reduced ? 0 : Math.sin(t * 1.6) * 22);
+
+  planets.forEach((p, i) => {
+    if (!reduced && hovered !== i) p.angle += dt * p.speed;
+    p.group.position.set(
+      Math.cos(p.angle) * p.orbit,
+      reduced ? 0 : Math.sin(t * 0.9 + i * 1.7) * 0.14,
+      Math.sin(p.angle) * p.orbit);
+    p.body.rotation.y += dt * 0.5;
+    p.wire.rotation.y -= dt * 0.35;
+    p.wire.rotation.x += dt * 0.18;
+    p.moonPivot.rotation.y += dt * (1.1 + i * 0.13);
+    p.moonPivot.rotation.z = 0.5;
+    p.scale += (p.targetScale - p.scale) * 0.14;
+    p.group.scale.setScalar(p.scale);
+  });
+
+  stars.rotation.y += dt * 0.006;
+  dust.rotation.y -= dt * 0.02;
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
